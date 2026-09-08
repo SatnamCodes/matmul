@@ -4,6 +4,9 @@
 #include <cuda_runtime.h>
 #include <vector>
 #include <cmath>
+#include <cublas_v2.h>
+#include <cstring>
+
 
 #define BLOCKSIZE 32
 #define CEIL_DIV(x, y) (((x) + (y) - 1) / (y))
@@ -18,6 +21,15 @@ do {                                                           \
     }                                                          \
 } while(0)
 
+#define CHECK_CUBLAS(call)                                            \
+do {                                                                   \
+    cublasStatus_t st = call;                                         \
+    if (st != CUBLAS_STATUS_SUCCESS) {                                \
+        std::cerr << "cuBLAS Error: " << st << " at line " << __LINE__ \
+                  << std::endl;                                       \
+        exit(EXIT_FAILURE);                                           \
+    }                                                                  \
+} while(0)
 
 //natnul function.
 __global__ void matmul_coalesced(int M, int N, int K, float alpha , const float *A,const float *B, float beta , float *C){

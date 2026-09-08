@@ -63,7 +63,7 @@ Each kernel was run 6 times. All runs produced the correct result.
 
 ## Kernel 1: Naive GEMM
 
-File: [naive.cu](naive.cu)
+File: [#1_naive.cu](%231_naive.cu)
 
 ### Idea
 
@@ -86,7 +86,7 @@ This is easy to understand, but it does not try to optimize global memory access
 ### Build And Run
 
 ```bash
-nvcc -O3 -arch=sm_89 naive.cu -lcublas -o naive
+nvcc -O3 -arch=sm_89 "#1_naive.cu" -lcublas -o naive
 ./naive
 ```
 
@@ -170,7 +170,7 @@ Key Nsight Compute metrics captured earlier:
 
 ## Kernel 2: Memory-Coalesced GEMM
 
-File: [mem_coal_#2.cu](mem_coal_#2.cu)
+File: [#2_mem_coal.cu](%232_mem_coal.cu)
 
 ### Idea
 
@@ -197,7 +197,7 @@ The math is still simple, but the memory access pattern is better.
 ### Build And Run
 
 ```bash
-nvcc -O3 'mem_coal_#2.cu' -o mem_coal
+nvcc -O3 "#2_mem_coal.cu" -o mem_coal
 ./mem_coal
 ```
 
@@ -234,7 +234,7 @@ Summary:
 Compiler resource command:
 
 ```bash
-nvcc -O3 -Xptxas=-v 'mem_coal_#2.cu' -o mem_coal
+nvcc -O3 -Xptxas=-v "#2_mem_coal.cu" -o mem_coal
 ```
 
 Compiler resource output:
@@ -298,7 +298,7 @@ Nsight Compute metrics to collect next:
 
 ## Kernel 3: Shared-Memory Tiled GEMM
 
-File: [matmul_smem.cu](matmul_smem.cu)
+File: [#3_matmul_smem.cu](%233_matmul_smem.cu)
 
 ### Idea
 
@@ -333,7 +333,7 @@ because values in the staged tiles are reused by multiple threads in the block.
 ### Build And Run
 
 ```bash
-nvcc -O3 -arch=sm_89 matmul_smem.cu -o matmul_smem
+nvcc -O3 -arch=sm_89 "#3_matmul_smem.cu" -o matmul_smem
 ./matmul_smem
 ```
 
@@ -374,7 +374,7 @@ kernel is clearly faster than the memory-coalesced kernel.
 Compiler resource command:
 
 ```bash
-nvcc -O3 -arch=sm_89 -Xptxas=-v matmul_smem.cu -o matmul_smem
+nvcc -O3 -arch=sm_89 -Xptxas=-v "#3_matmul_smem.cu" -o matmul_smem
 ```
 
 Compiler resource output:
@@ -446,7 +446,7 @@ were blocked by the driver permission setting.
 
 | Metric | Naive GEMM | Memory-Coalesced GEMM | Shared-Memory Tiled GEMM |
 | --- | --- | --- | --- |
-| File | `naive.cu` | `mem_coal_#2.cu` | `matmul_smem.cu` |
+| File | `#1_naive.cu` | `#2_mem_coal.cu` | `#3_matmul_smem.cu` |
 | Block shape | `16 x 16` | `1024 x 1`, mapped to `32 x 32` | `1024 x 1`, mapped to `32 x 32` |
 | Threads per block | 256 | 1024 | 1024 |
 | Shared memory per block | 0 bytes | 0 bytes | 8192 bytes |
@@ -488,7 +488,7 @@ against three production GEMM implementations: raw **cuBLAS**, **PyTorch**
 answers the question the three kernels above don't: *how far is "correct and
 reasonably optimized by hand" from what the vendor libraries actually achieve?*
 
-Code: `naive.cu` itself, run as `./naive --sweep` (naive + cuBLAS, C++/CUDA —
+Code: `#1_naive.cu` itself, run as `./naive --sweep` (naive + cuBLAS, C++/CUDA —
 no separate benchmark binary, so the kernel being measured is exactly the
 kernel documented in [Kernel 1](#kernel-1-naive-gemm)),
 [benchmark/bench_python.py](benchmark/bench_python.py) (PyTorch + CUTLASS),
@@ -542,8 +542,8 @@ _All values in GFLOPS. Raw CSVs: [benchmark/results_cuda.csv](benchmark/results_
 ### Reproducing These Results
 
 ```bash
-# naive kernel + cuBLAS (C++/CUDA) — same naive.cu as Kernel 1, sweep mode
-nvcc -O3 -arch=sm_89 naive.cu -lcublas -o naive
+# naive kernel + cuBLAS (C++/CUDA) — same #1_naive.cu as Kernel 1, sweep mode
+nvcc -O3 -arch=sm_89 "#1_naive.cu" -lcublas -o naive
 ./naive --sweep > benchmark/results_cuda.csv
 
 # PyTorch + CUTLASS (Python)

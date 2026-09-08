@@ -1,0 +1,22 @@
+# Python
+.venv
+__pycache__/
+compiled_cache.db
+
+# Compiled CUDA binaries (rebuild with the nvcc commands in README.md)
+naive
+mem_coal
+mem_coal_sm89
+matmul_smem
+matmul_smem_sm89
+benchmark/bench_cuda
+*.o
+
+# Profiler output (regenerate with the nsys/ncu commands in README.md)
+*.qdstrm
+*.qdrep
+*.ncu-rep
+*.sqlite
+
+# Manim renders
+media/
