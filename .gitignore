@@ -1,18 +1,38 @@
 # Python
-.venv
+.venv/
+venv/
 __pycache__/
+*.py[cod]
 compiled_cache.db
 
 # Compiled CUDA binaries (rebuild with the nvcc commands in README.md)
-naive
-mem_coal
-mem_coal_sm89
-matmul_smem
-matmul_smem_sm89
-benchmark/bench_cuda
+/naive
+/mem_coal
+/mem_coal_sm89
+/matmul_smem
+/matmul_smem_sm89
+/1d_blocktiling
+/1d_blocktiling_sm89
+/benchmark/bench_cuda
+*.out
+
+# Object files, libraries and nvcc intermediates (nvcc --keep)
 *.o
+*.a
+*.so
+*.ii
+*.cubin
+*.fatbin
+*.fatbin.c
+*.ptx
+*.gpu
+*.stub.c
+*.cudafe1.*
+*.module_id
+*.reg.c
 
 # Profiler output (regenerate with the nsys/ncu commands in README.md)
+*.nsys-rep
 *.qdstrm
 *.qdrep
 *.ncu-rep
@@ -20,3 +40,10 @@ benchmark/bench_cuda
 
 # Manim renders
 media/
+
+# Editors, OS and local config
+.vscode/
+.idea/
+*.swp
+.DS_Store
+.env
